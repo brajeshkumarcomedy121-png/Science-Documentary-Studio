@@ -15,25 +15,6 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y ffmpeg fonts-noto-core
 
-      - name: Make title style
-        run: |
-          cat > title.ass <<'EOF'
-          [Script Info]
-          ScriptType: v4.00+
-          PlayResX: 1080
-          PlayResY: 1920
-          WrapStyle: 2
-
-          [V4+ Styles]
-          Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
-          Style: Title,Noto Sans Devanagari,90,&H00FFFFFF,&H00FFFFFF,&H00000000,&H80000000,1,0,0,0,100,100,0,0,1,9,4,8,40,40,170,1
-
-          [Events]
-          Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
-          Dialogue: 0,0:00:00.00,0:00:25.00,Title,,0,0,0,,अंतरिक्ष में बिना स्पेससूट के\N{\fs170\c&H0000D7FF&}क्या होगा?
-          Dialogue: 1,0:00:00.00,0:00:25.00,Title,,0,0,0,,{\an7\pos(220,560)\c&H000000FF&\bord0\p1}m 0 0 l 640 0 640 14 0 14{\p0}
-          EOF
-
       - name: Make preview video
         run: |
           mkdir -p out
@@ -42,7 +23,7 @@ jobs:
           ffmpeg -y \
             -f lavfi -i "color=c=black:s=1080x1920:r=30" \
             -i "$AUDIO" \
-            -vf "subtitles='Editing Style/episode-01-subtitles.srt':force_style='FontName=Noto Sans Devanagari,FontSize=9,Bold=1,Alignment=2,MarginV=40,PrimaryColour=&HFFFFFF&,Outline=3',subtitles=title.ass" \
+            -vf "subtitles='Editing Style/episode-01-subtitles.srt':force_style='FontName=Noto Sans Devanagari,FontSize=9,Bold=1,Alignment=2,MarginV=40,PrimaryColour=&HFFFFFF&,Outline=3'" \
             -c:v libx264 -pix_fmt yuv420p -c:a aac -shortest \
             out/episode-01-preview.mp4
 
