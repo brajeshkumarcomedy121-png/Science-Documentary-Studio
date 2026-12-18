@@ -20,10 +20,17 @@ jobs:
           mkdir -p out
           AUDIO=$(find Raw -maxdepth 1 -iname "*.mp3" | head -n 1)
           echo "Audio file: $AUDIO"
+          ls Raw
+          S="scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920,setsar=1,fps=30"
           ffmpeg -y \
-            -f lavfi -i "color=c=black:s=1080x1920:r=30" \
+            -loop 1 -t 4.1 -i Raw/scene-01.png \
+            -loop 1 -t 5.6 -i Raw/scene-02.png \
+            -loop 1 -t 5.6 -i Raw/scene-03.png \
+            -loop 1 -t 4.85 -i Raw/scene-04.png \
+            -loop 1 -t 5.5 -i Raw/scene-05.png \
             -i "$AUDIO" \
-            -vf "subtitles='Editing Style/episode-01-subtitles.srt':force_style='FontName=Noto Sans Devanagari,FontSize=9,Bold=1,Alignment=2,MarginV=40,PrimaryColour=&HFFFFFF&,Outline=3'" \
+            -filter_complex "[0:v]$S[a0];[1:v]$S[a1];[2:v]$S[a2];[3:v]$S[a3];[4:v]$S[a4];[a0][a1][a2][a3][a4]concat=n=5:v=1:a=0,format=yuv420p,subtitles='Editing Style/episode-01-subtitles.srt':force_style='FontName=Noto Sans Devanagari,FontSize=9,Bold=1,Alignment=2,MarginV=40,PrimaryColour=&HFFFFFF&,Outline=3'[v]" \
+            -map "[v]" -map 5:a \
             -c:v libx264 -pix_fmt yuv420p -c:a aac -shortest \
             out/episode-01-preview.mp4
 
