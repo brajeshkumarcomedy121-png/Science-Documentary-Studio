@@ -1,0 +1,62 @@
+name: Video Workflow - Step 1 (Repo Check)
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Repository डाउनलोड करें
+        uses: actions/checkout@v4
+
+      - name: सभी फाइलों की सूची
+        run: |
+          echo "## Repository की सभी फाइलें" >> "$GITHUB_STEP_SUMMARY"
+          echo '```' >> "$GITHUB_STEP_SUMMARY"
+          find . -path ./.git -prune -o -type f -print | sort >> "$GITHUB_STEP_SUMMARY"
+          echo '```' >> "$GITHUB_STEP_SUMMARY"
+
+      - name: FFmpeg इंस्टॉल करें
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg
+
+      - name: Episode 01 की जाँच
+        run: |
+          echo "## Episode 01 की जाँच" >> "$GITHUB_STEP_SUMMARY"
+
+          echo "### FFmpeg" >> "$GITHUB_STEP_SUMMARY"
+          ffmpeg -version | head -n 1 >> "$GITHUB_STEP_SUMMARY"
+
+          echo "### स्क्रिप्ट" >> "$GITHUB_STEP_SUMMARY"
+          if find . -name "episode-01-hindi-script.md" -not -path "./.git/*" | grep -q .; then
+            echo "- episode-01-hindi-script.md मिली" >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "- episode-01-hindi-script.md नहीं मिली" >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+          echo "### सबटाइटल" >> "$GITHUB_STEP_SUMMARY"
+          if find . -name "episode-01-subtitles.srt" -not -path "./.git/*" | grep -q .; then
+            echo "- episode-01-subtitles.srt मिली" >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "- episode-01-subtitles.srt नहीं मिली" >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+          echo "### MP3 वॉइसओवर" >> "$GITHUB_STEP_SUMMARY"
+          MP3_COUNT=$(find . -iname "*.mp3" -not -path "./.git/*" | wc -l)
+          if [ "$MP3_COUNT" -ge 1 ]; then
+            echo "- MP3 फाइलें मिलीं: $MP3_COUNT" >> "$GITHUB_STEP_SUMMARY"
+            find . -iname "*.mp3" -not -path "./.git/*" | while IFS= read -r f; do
+              DUR=$(ffprobe -v error -show_entries format=duration -of default=nw=1:nk=1 "$f")
+              echo "- फाइल: $f | अवधि (सेकंड): $DUR" >> "$GITHUB_STEP_SUMMARY"
+            done
+          else
+            echo "- कोई MP3 नहीं मिली" >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+          echo "### नतीजा" >> "$GITHUB_STEP_SUMMARY"
+          echo "यह सिर्फ जाँच है। अभी कोई वीडियो नहीं बना है।" >> "$GITHUB_STEP_SUMMARY"
